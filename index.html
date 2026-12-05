@@ -978,10 +978,7 @@ import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteField, deleteDoc,
 const $ = id => document.getElementById(id);
 const FINE = 5000;
 const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-/* 하루 마감 = 다음날 새벽 1시. 새벽 0시~0시59분은 전날로 계산 */
-const DAY_END_HOUR = 1;
-const studyNow = () => new Date(Date.now() - DAY_END_HOUR * 3600e3);
-const todayStr = () => ymd(studyNow());
+const todayStr = () => ymd(new Date());
 const fmtDate = s => { const [y,m,d]=s.split('-'); return `${m}/${d}`; };
 const DOW = '일월화수목금토';
 /* 아이콘 (선 굵기는 글씨체에 맞춰 --ic-w 로 조절) */
@@ -1003,7 +1000,7 @@ const COMMON_WORDS = {
   dayHint:'데이오프로 등록한 날은 벌금이 없어.',
   kindPay:'벌금 납부 증빙', modalClose:'닫기', fineTotal:'미납 벌금',
   calHint:'날짜를 누르면 그날의 사진과 댓글을 볼 수 있어.',
-  proofHint:'사진은 여러 장 한꺼번에 골라도 되고, 하루 종일 계속 추가해도 돼. 1장 이상이면 인정! 다음날 새벽 1시 전까지 올리면 그날 기록으로 들어가.',
+  proofHint:'사진은 여러 장 한꺼번에 골라도 되고, 하루 종일 계속 추가해도 돼. 1장 이상이면 인정!',
 };
 const THEMES = {
   prison: {
@@ -1202,7 +1199,7 @@ if (firebaseConfig.apiKey === "붙여넣기") {
 }
 
 let app, auth, db, me = null, members = {}, unsub = null, unsubC = null, allCmts = [], unsubR = null, reqs = [];
-let view = studyNow();
+let view = new Date();
 
 applyTheme(themeId); // 저장된 테마로 바로 시작 (로그인 화면 포함)
 
@@ -1544,7 +1541,7 @@ function renderWeek() {
 
 /* ── 오늘의 인증 ── */
 function renderDuo() {
-  const t = todayStr(), d = studyNow();
+  const t = todayStr(), d = new Date();
   $('today-label').innerHTML = `${d.getMonth()+1}월 ${d.getDate()}일 <small>${DOW[d.getDay()]}요일 · ${d.getFullYear()}</small>`;
   renderWeek();
   let html = '';
